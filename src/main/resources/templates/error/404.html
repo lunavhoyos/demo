@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <title>404 - Página no encontrada</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <style>
+        body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .error-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .error-box { text-align: center; padding: 40px; }
+        .error-code { font-size: 8rem; font-weight: 900; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+        .octocat { width: 200px; margin: 20px auto; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .btn-home { background: linear-gradient(135deg, #667eea, #764ba2); border: none; border-radius: 25px; padding: 12px 35px; font-size: 1rem; color: white; text-decoration: none; display: inline-block; margin-top: 20px; transition: transform 0.2s; }
+        .btn-home:hover { transform: scale(1.05); color: white; }
+        .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: -1; }
+        .star { position: absolute; background: #667eea; border-radius: 50%; animation: twinkle 2s infinite alternate; }
+        @keyframes twinkle { from { opacity: 0.2; } to { opacity: 0.8; } }
+    </style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="error-container">
+    <div class="error-box">
+        <div class="error-code">404</div>
+
+        <!-- Octocat estilo GitHub SVG -->
+        <svg class="octocat" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cuerpo -->
+            <ellipse cx="100" cy="130" rx="55" ry="50" fill="#764ba2"/>
+            <!-- Cabeza -->
+            <circle cx="100" cy="80" r="45" fill="#764ba2"/>
+            <!-- Cara -->
+            <circle cx="100" cy="80" r="38" fill="#f0e6ff"/>
+            <!-- Ojos -->
+            <circle cx="85" cy="75" r="7" fill="#667eea"/>
+            <circle cx="115" cy="75" r="7" fill="#667eea"/>
+            <circle cx="87" cy="73" r="2.5" fill="white"/>
+            <circle cx="117" cy="73" r="2.5" fill="white"/>
+            <!-- Boca triste -->
+            <path d="M 85 95 Q 100 88 115 95" stroke="#667eea" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- Orejas de gato -->
+            <polygon points="60,45 50,15 80,38" fill="#764ba2"/>
+            <polygon points="140,45 150,15 120,38" fill="#764ba2"/>
+            <polygon points="63,43 55,22 78,38" fill="#b39ddb"/>
+            <polygon points="137,43 145,22 122,38" fill="#b39ddb"/>
+            <!-- Tentáculos -->
+            <path d="M 55 150 Q 30 160 25 180" stroke="#764ba2" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <path d="M 70 165 Q 50 175 48 195" stroke="#764ba2" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <path d="M 145 150 Q 170 160 175 180" stroke="#764ba2" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <path d="M 130 165 Q 150 175 152 195" stroke="#764ba2" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <!-- Signo de interrogación -->
+            <text x="92" y="58" font-size="18" fill="#667eea" font-weight="bold">?</text>
+        </svg>
+
+        <h2 class="fw-bold text-dark mt-3">¡Página no encontrada!</h2>
+        <p class="text-muted fs-5">Parece que esta página se perdió en el espacio.<br/>No te preocupes, te llevamos de vuelta.</p>
+        <a href="/usuarios/formulario" class="btn-home">
+            🏠 Volver al inicio
+        </a>
+    </div>
+</div>
+<script>
+    // Estrellas de fondo
+    const container = document.getElementById('stars');
+    for (let i = 0; i < 60; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 4 + 1;
+        star.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*2}s;animation-duration:${Math.random()*2+1}s`;
+        container.appendChild(star);
+    }
+</script>
+</body>
+</html>

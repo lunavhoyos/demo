@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Gestión de Usuarios</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+    <style>
+        body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .topbar { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 18px 30px; border-radius: 0 0 20px 20px; box-shadow: 0 4px 15px rgba(102,126,234,0.4); }
+        .topbar h1 { font-size: 1.6rem; font-weight: 700; margin: 0; }
+        .card-form { border: none; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .card-form .card-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 16px 16px 0 0 !important; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); border: none; }
+        .btn-primary:hover { background: linear-gradient(135deg, #5a6fd6, #6a3f9a); }
+        .table thead { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .table tbody tr:hover { background: #f0f2ff; }
+        .badge-rol { background: #e8f0fe; color: #667eea; border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; }
+        .badge-estado-activo { background: #e6f9f0; color: #28a745; border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; }
+        .badge-estado-inactivo { background: #fde8e8; color: #dc3545; border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; }
+        .search-box { border-radius: 25px; border: 2px solid #e0e0e0; padding: 8px 20px; transition: border-color 0.3s; }
+        .search-box:focus { border-color: #667eea; box-shadow: none; }
+        .lang-btn { cursor: pointer; font-size: 1.2rem; margin-left: 8px; opacity: 0.7; transition: opacity 0.2s; }
+        .lang-btn:hover, .lang-btn.active { opacity: 1; transform: scale(1.2); }
+        .action-btn { border-radius: 8px; padding: 4px 10px; font-size: 0.82rem; }
+    </style>
+</head>
+<body>
+
+<div class="topbar d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-people-fill me-2"></i><span data-i18n="title">Gestión de Usuarios</span></h1>
+    <div>
+        <span class="lang-btn active" onclick="setLang('es')" title="Español">🇪🇸</span>
+        <span class="lang-btn" onclick="setLang('en')" title="English">🇺🇸</span>
+    </div>
+</div>
+
+<div class="container-fluid px-4">
+
+    <div th:if="${param.exito}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>¡Excelente!</strong> El usuario fue registrado con su foto y se envió el correo de confirmación mediante n8n.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>¡Ups!</strong> Ocurrió un error al procesar el archivo o al insertar en la base de datos. Revisa la consola.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="card card-form mb-4">
+        <div class="card-header py-3">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            <span data-i18n="formTitle">Agregar / Editar Usuario</span>
+        </div>
+        <div class="card-body">
+
+            <form th:action="@{/usuarios/registrar-con-foto}" method="post" enctype="multipart/form-data">
+
+                <input type="hidden" name="id" th:value="${usuario.id}"/>
+
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" data-i18n="nombre">Nombre</label>
+                        <input type="text" class="form-control" name="nombre" th:value="${usuario.nombre}"
+                               pattern="[A-Za-zÁéíóúÁÉÍÓÚñÑ ]{2,50}"
+                               title="El nombre solo debe contener letras" required/>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" data-i18n="apellido">Apellido</label>
+                        <input type="text" class="form-control" name="apellido" th:value="${usuario.apellido}"
+                               pattern="[A-Za-zÁéíóúÁÉÍÓÚñÑ ]{2,50}"
+                               title="El apellido solo debe contener letras" required/>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" data-i18n="correo">Correo</label>
+                        <input type="email" class="form-control" name="correo" th:value="${usuario.correo}" required/>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" data-i18n="contrasena">Contraseña</label>
+                        <input type="password" class="form-control" name="contrasena" th:value="${usuario.contrasena}"/>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" data-i18n="fechaNac">Fecha de Nacimiento</label>
+                        <input type="date" class="form-control" name="fecha_nacimiento" th:value="${usuario.fecha_nacimiento}"/>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" data-i18n="barrio">Barrio</label>
+                        <input type="text" class="form-control" name="barrio" th:value="${usuario.barrio}"/>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" data-i18n="rol">Rol</label>
+                        <select class="form-select" name="rol">
+                            <option value="residente" th:selected="${usuario.rol == 'residente'}" data-i18n="rolResidente">Residente</option>
+                            <option value="organizador" th:selected="${usuario.rol == 'organizador'}" data-i18n="rolOrganizador">Organizador</option>
+                            <option value="administrador" th:selected="${usuario.rol == 'administrador'}" data-i18n="rolAdmin">Administrador</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" data-i18n="estado">Estado</label>
+                        <select class="form-select" name="estado">
+                            <option value="activo" th:selected="${usuario.estado == 'activo'}" data-i18n="activo">Activo</option>
+                            <option value="inactivo" th:selected="${usuario.estado == 'inactivo'}" data-i18n="inactivo">Inactivo</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Foto de Perfil</label>
+                        <input type="file" class="form-control" name="fotoFile" accept="image/*"/>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i><span data-i18n="guardar">Guardar con Foto</span>
+                        </button>
+                        <button type="reset" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-circle me-1"></i><span data-i18n="limpiar">Limpiar</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card card-form">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-table me-2"></i><span data-i18n="listaTitle">Lista de Usuarios</span></span>
+            <span class="badge bg-light text-dark" id="contadorUsuarios"></span>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <input type="text" id="buscador" class="form-control search-box"
+                       placeholder="🔍 Buscar..."
+                       onkeyup="filtrarTabla()"/>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tablaUsuarios">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th data-i18n="nombre">Nombre</th>
+                        <th data-i18n="apellido">Apellido</th>
+                        <th data-i18n="correo">Correo</th>
+                        <th data-i18n="barrio">Barrio</th>
+                        <th data-i18n="rol">Rol</th>
+                        <th data-i18n="estado">Estado</th>
+                        <th data-i18n="acciones">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${usuarios}">
+                        <td th:text="${u.id}"></td>
+                        <td th:text="${u.nombre}"></td>
+                        <td th:text="${u.apellido}"></td>
+                        <td th:text="${u.correo}"></td>
+                        <td th:text="${u.barrio}"></td>
+                        <td><span class="badge-rol" th:text="${u.rol}"></span></td>
+                        <td>
+                            <span th:classappend="${u.estado == 'activo'} ? 'badge-estado-activo' : 'badge-estado-inactivo'"
+                                  class="badge-estado-activo" th:text="${u.estado}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/usuarios/formulario(id_usuario=${u.id})}"
+                               class="btn btn-outline-primary action-btn me-1">
+                                <i class="bi bi-pencil-fill"></i>
+                            </a>
+                            <a th:href="@{/usuarios/eliminar(id_usuario=${u.id})}"
+                               class="btn btn-outline-danger action-btn"
+                               onclick="return confirm('¿Estás seguro de que deseas eliminar este usuario?')">
+                                <i class="bi bi-trash-fill"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const traducciones = {
+        es: {
+            title: "Gestión de Usuarios",
+            formTitle: "Agregar / Editar Usuario",
+            listaTitle: "Lista de Usuarios",
+            nombre: "Nombre", apellido: "Apellido", correo: "Correo",
+            contrasena: "Contraseña", fechaNac: "Fecha de Nacimiento",
+            barrio: "Barrio", rol: "Rol", estado: "Estado",
+            rolResidente: "Residente", rolOrganizador: "Organizador", rolAdmin: "Administrador",
+            activo: "Activo", inactivo: "Inactivo",
+            guardar: "Guardar con Foto", limpiar: "Limpiar",
+            acciones: "Acciones", sinUsuarios: "No hay usuarios registrados",
+            confirmarEliminar: "¿Estás seguro de que deseas eliminar este usuario?",
+            buscarPlaceholder: "🔍 Buscar por nombre, apellido o correo...",
+            usuarios: "usuarios"
+        },
+        en: {
+            title: "User Management",
+            formTitle: "Add / Edit User",
+            listaTitle: "User List",
+            nombre: "First Name", apellido: "Last Name", correo: "Email",
+            contrasena: "Password", fechaNac: "Date of Birth",
+            barrio: "Neighborhood", rol: "Role", estado: "Status",
+            rolResidente: "Resident", rolOrganizador: "Organizer", rolAdmin: "Administrator",
+            activo: "Active", inactivo: "Inactive",
+            guardar: "Save with Photo", limpiar: "Clear",
+            acciones: "Actions", sinUsuarios: "No users registered",
+            confirmarEliminar: "Are you sure you want to delete this user?",
+            buscarPlaceholder: "🔍 Search by name or email...",
+            usuarios: "users"
+        }
+    };
+
+    let lang = localStorage.getItem('lang') || 'es';
+
+    function setLang(l) {
+        lang = l;
+        localStorage.setItem('lang', l);
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.lang-btn[onclick="setLang('${l}')"]`).classList.add('active');
+        const t = traducciones[l];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (t[key]) el.textContent = t[key];
+        });
+        document.getElementById('buscador').placeholder = t.buscarPlaceholder;
+        actualizarContador();
+    }
+
+    function filtrarTabla() {
+        const filtro = document.getElementById('buscador').value.toLowerCase();
+        const filas = document.querySelectorAll('#tablaUsuarios tbody tr');
+        let visibles = 0;
+        filas.forEach(fila => {
+            const texto = fila.textContent.toLowerCase();
+            const mostrar = texto.includes(filtro);
+            fila.style.display = mostrar ? '' : 'none';
+            if (mostrar) visibles++;
+        });
+        document.getElementById('contadorUsuarios').textContent =
+            visibles + ' ' + traducciones[lang].usuarios;
+    }
+
+    function actualizarContador() {
+        const total = document.querySelectorAll('#tablaUsuarios tbody tr').length;
+        document.getElementById('contadorUsuarios').textContent =
+            total + ' ' + traducciones[lang].usuarios;
+    }
+
+    setLang(lang);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
